@@ -116,7 +116,7 @@ class QuestionGenerationTests {
                                           "prompt": "Quel gaz est absorbé pendant la photosynthèse ?",
                                           "type": "MCQ",
                                           "choices": ["CO2", "N2"],
-                                          "correct": [0]
+                                          "correct": 0
                                         }
                                       ]
                                     }
