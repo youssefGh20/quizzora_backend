@@ -312,6 +312,33 @@ class BackendApplicationTests {
         }
     }
 
+    @Test
+    void ownerCanDeleteQuizWithCascadingDependenciesAndOutsiderCannot() throws Exception {
+        Session teacher = register("TEACHER");
+        Session outsider = register("CREATOR");
+        Session learner = register("PARTICIPANT");
+
+        var draft = call("POST", "/quizzes", teacher, quiz("Quiz à supprimer", "PUBLIC", false), 201);
+        var id = draft.path("id").asText();
+        call("POST", "/quizzes/" + id + "/publication", teacher, null, 200);
+
+        var group = call("POST", "/groups", teacher, Map.of("name", "Classe Delete"), 200).path("id").asText();
+        call("POST", "/groups/" + group + "/members", teacher, Map.of("email", learner.email), 200);
+        call("POST", "/groups/" + group + "/assignments", teacher, Map.of("quizId", id), 200);
+        var assignment = call("GET", "/assignments", learner, null, 200).get(0).path("id").asText();
+        call("POST", "/quizzes/" + id + "/attempts", learner, Map.of("assignmentId", assignment), 200);
+        call("POST", "/live", teacher, Map.of("quizId", id, "questionSeconds", 15), 201);
+
+        call("DELETE", "/quizzes/" + id, learner, null, 403);
+        call("DELETE", "/quizzes/" + id, outsider, null, 404);
+        call("DELETE", "/quizzes/" + id, teacher, null, 204);
+
+        var owned = call("GET", "/quizzes", teacher, null, 200);
+        assertFalse(java.util.stream.StreamSupport.stream(owned.spliterator(), false)
+                .anyMatch(row -> id.equals(row.path("id").asText())));
+        call("DELETE", "/quizzes/" + id, teacher, null, 404);
+    }
+
     private WebSocket socket(java.util.function.BiConsumer<JsonNode, Instant> consumer) throws Exception {
         return client.newWebSocketBuilder().buildAsync(URI.create("ws://127.0.0.1:" + port + "/ws/live"),
                 new WebSocket.Listener() {

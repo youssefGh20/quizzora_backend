@@ -93,13 +93,16 @@ public class LiveRooms {
     public Room next(UUID actor, UUID id) {
         var room = host(actor, id);
         var content = content(room);
-        if (room.state != State.LOBBY && room.state != State.REVEAL) throw conflict("Transition indisponible.");
+        if (room.state != State.LOBBY && room.state != State.ACTIVE && room.state != State.REVEAL) {
+            throw conflict("Transition indisponible.");
+        }
         if (room.state == State.LOBBY && (players(id).isEmpty()
                 || Instant.now().isAfter(room.createdAt.plus(Duration.ofHours(2))))) {
             throw conflict("Le salon doit être ouvert et comporter un participant.");
         }
-        if (room.questionIndex + 1 == content.questions().size()) {
+        if (room.questionIndex + 1 >= content.questions().size()) {
             room.state = State.FINISHED;
+            room.deadline = null;
         } else {
             room.questionIndex++;
             room.state = State.ACTIVE;

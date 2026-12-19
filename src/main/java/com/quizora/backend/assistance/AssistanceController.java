@@ -56,6 +56,12 @@ class AssistanceController {
                 input.count(), input.difficulty(), input.language());
     }
 
+    @PostMapping("/ai/quiz")
+    QuizContent quiz(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody QuestionGeneration.QuizRequest input) {
+        author(jwt);
+        return generation.generateQuiz(input);
+    }
+
     @PostMapping(path = "/ai/pdf", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     Proposals.Preview pdf(@AuthenticationPrincipal Jwt jwt, @RequestParam MultipartFile file, @RequestParam int count,
                           @RequestParam QuizContent.Difficulty difficulty, @RequestParam String language) {

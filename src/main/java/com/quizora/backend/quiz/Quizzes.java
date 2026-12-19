@@ -84,6 +84,15 @@ public class Quizzes {
         return draft(quiz);
     }
 
+    public void delete(UUID owner, UUID id) {
+        Quiz quiz = own(owner, id, LockModeType.PESSIMISTIC_WRITE);
+        if (quiz.publishedId != null) {
+            quiz.publishedId = null;
+            data.flush();
+        }
+        data.remove(quiz);
+    }
+
     @Transactional(readOnly = true)
     public List<Summary> library(String search, String subject, QuizContent.Difficulty difficulty,
                                  boolean popular, int page) {

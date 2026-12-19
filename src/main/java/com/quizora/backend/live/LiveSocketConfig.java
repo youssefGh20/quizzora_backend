@@ -20,6 +20,6 @@ public class LiveSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(socket, "/ws/live").setAllowedOrigins(origins);
+        registry.addHandler(socket, "/ws/live").setAllowedOriginPatterns(origins);
     }
 }

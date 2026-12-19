@@ -57,4 +57,10 @@ public class QuizController {
     Quizzes.Draft unpublish(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return quizzes.unpublish(author(jwt), id);
     }
+
+    @DeleteMapping("/quizzes/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        quizzes.delete(author(jwt), id);
+    }
 }
